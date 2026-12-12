@@ -1,0 +1,48 @@
+server:
+  port: 8080
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ms-usuarios-service
+              uri: lb://ms-usuarios-service
+              predicates:
+                - Path=/api/usuarios/**
+              filters:
+                - StripPrefix=1
+            - id: ms-equipos-service
+              uri: lb://ms-equipos-service
+              predicates:
+                - Path=/api/equipos/**
+              filters:
+                - StripPrefix=1
+            - id: ms-historial-service
+              uri: lb://ms-historial-service
+              predicates:
+                - Path=/api/historial/**
+              filters:
+                - StripPrefix=1
+            - id: ms-moderacion-service
+              uri: lb://ms-moderacion-service
+              predicates:
+                - Path=/api/moderacion/**
+              filters:
+                - StripPrefix=1
+            - id: ms-lienzo-service
+              uri: lb://ms-lienzo-service
+              predicates:
+                - Path=/api/lienzo/**
+              filters:
+                - StripPrefix=1
+            - id: ms-lienzo-websocket
+              uri: lb:ws://ms-lienzo-service
+              predicates:
+                - Path=/ws/**
