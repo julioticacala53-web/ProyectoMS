@@ -11,6 +11,9 @@ spring:
       enabled: true
   jackson:
     time-zone: America/Lima
+    write:
+      # Decimales como 40 y no 4E+1 (Jackson 3 de Spring Boot 4)
+      write-bigdecimal-as-plain: true
   servlet:
     multipart:
       max-file-size: 2MB
