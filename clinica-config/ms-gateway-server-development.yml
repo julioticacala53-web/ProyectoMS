@@ -1,0 +1,57 @@
+server:
+  port: 8080
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Guía 4: CORS global en el Gateway (los microservicios no configuran CORS)
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - http://localhost:5173
+                  - http://localhost:8088
+                  - https://localhost
+                  - ${APP_URL:http://localhost:8088}
+                allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowedHeaders: [Content-Type, Authorization, X-Request-Id, X-Client, X-XSRF-TOKEN]
+                exposedHeaders: [X-Gateway]
+                allowCredentials: true
+                maxAge: 3600
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+            - AddResponseHeader=X-Gateway, ms-gateway-server
+          # El orden importa: las rutas más específicas van primero.
+          routes:
+            - id: ms-resultado-service
+              uri: lb://ms-resultado-service
+              predicates:
+                - Path=/api/personal/citas/*/plantilla,/api/personal/citas/*/resultado,/api/personal/citas/*/validar,/api/personal/citas/*/devolver,/api/personal/resultados/**,/api/paciente/evolucion,/api/paciente/resultados/**,/api/medico/**,/api/verificar/**
+            - id: ms-usuario-service
+              uri: lb://ms-usuario-service
+              predicates:
+                - Path=/api/auth/**,/api/cuenta/**,/api/admin/usuarios/**,/api/personal/pacientes/**,/api/personal/medicos
+            - id: ms-analisis-service
+              uri: lb://ms-analisis-service
+              predicates:
+                - Path=/api/analisis/**,/api/admin/catalogo/**,/api/chat
+            - id: ms-pago-service
+              uri: lb://ms-pago-service
+              predicates:
+                - Path=/api/paciente/pagos/**,/api/personal/pagos/**,/api/admin/configuracion/**,/api/info/**
+            - id: ms-auditoria-service
+              uri: lb://ms-auditoria-service
+              predicates:
+                - Path=/api/admin/auditoria/**
+            - id: ms-cita-service
+              uri: lb://ms-cita-service
+              predicates:
+                - Path=/api/paciente/citas/**,/api/personal/resumen,/api/personal/citas/**,/api/personal/bandeja,/api/disponibilidad
