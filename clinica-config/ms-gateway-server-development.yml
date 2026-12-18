@@ -1,5 +1,8 @@
 server:
   port: 8080
+  # El Gateway no reescribe ni borra las cabeceras X-Forwarded-*: las reenvía a los servicios
+  # (la regla común "framework" de application-development.yml es para los microservicios).
+  forward-headers-strategy: none
 eureka:
   client:
     service-url:
@@ -11,6 +14,9 @@ spring:
     gateway:
       server:
         webflux:
+          # Caddy (red interna de Docker) es el único proxy de confianza: así el Gateway reenvía
+          # X-Forwarded-For con la IP real del visitante a los microservicios (auditoría y límite de intentos).
+          trusted-proxies: 172\.(1[6-9]|2[0-9]|3[01])\.\d+\.\d+|127\.0\.0\.1
           # Guía 4: CORS global en el Gateway (los microservicios no configuran CORS)
           globalcors:
             add-to-simple-url-handler-mapping: true
