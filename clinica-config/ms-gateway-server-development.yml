@@ -14,9 +14,11 @@ spring:
     gateway:
       server:
         webflux:
-          # Caddy (red interna de Docker) es el único proxy de confianza: así el Gateway reenvía
-          # X-Forwarded-For con la IP real del visitante a los microservicios (auditoría y límite de intentos).
-          trusted-proxies: 172\.(1[6-9]|2[0-9]|3[01])\.\d+\.\d+|127\.0\.0\.1
+          # Reenvía X-Forwarded-For con la IP real del visitante a los microservicios (auditoría y límite de
+          # intentos). Este Gateway borra de esa cabecera toda IP que no coincida aquí, por eso se aceptan todas:
+          # es seguro porque el puerto 8080 no está abierto a internet (solo Caddy le habla) y Caddy reemplaza
+          # cualquier X-Forwarded-For que envíe el visitante por su IP verdadera.
+          trusted-proxies: '.*'
           # Solo X-Forwarded-For (lo que envía Caddy). La cabecera "Forwarded" la armaría el Gateway con la IP
           # de Caddy, y Spring le da prioridad: por eso se apaga.
           forwarded:
