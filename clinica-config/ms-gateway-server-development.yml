@@ -17,6 +17,10 @@ spring:
           # Caddy (red interna de Docker) es el único proxy de confianza: así el Gateway reenvía
           # X-Forwarded-For con la IP real del visitante a los microservicios (auditoría y límite de intentos).
           trusted-proxies: 172\.(1[6-9]|2[0-9]|3[01])\.\d+\.\d+|127\.0\.0\.1
+          # Solo X-Forwarded-For (lo que envía Caddy). La cabecera "Forwarded" la armaría el Gateway con la IP
+          # de Caddy, y Spring le da prioridad: por eso se apaga.
+          forwarded:
+            enabled: false
           # Guía 4: CORS global en el Gateway (los microservicios no configuran CORS)
           globalcors:
             add-to-simple-url-handler-mapping: true
